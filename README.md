@@ -48,3 +48,12 @@ Los tickets se guardan en el navegador/dispositivo mediante `localStorage`. Si s
 - Ticket: encabezado reorganizado, título con mayor contraste y menor espacio vacío.
 - Ticket: mejor separación de cliente, referencia, pago y mensaje final.
 - Guardar imagen y compartir mantienen la misma composición visual del ticket mostrado.
+
+
+## V6.4.2
+- Ticket vertical responsive: 10+ artículos mantienen columnas alineadas y el ticket crece según el contenido.
+- Cliente y referencia separados visualmente.
+- Observaciones y estado de pago separados y con bloques legibles.
+- PNG de guardado usa la misma estructura visual y soporta nombres de artículos en varias líneas.
+- Compartir usa el mismo PNG y un mensaje contextual: “Hola, te comparto tu ticket de servicio de GuerreroClean”.
+- Caché del Service Worker actualizado a V6.4.2.
