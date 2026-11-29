@@ -32,7 +32,3 @@ Los tickets se guardan en el navegador/dispositivo mediante `localStorage`. Si s
 - Folios de la nueva versión empiezan en #00001.
 - Generación de PNG mediante canvas nativo para evitar problemas de foreignObject en Android.
 - PWA renombrada a GC Laundry y Service Worker con caché V6.
-
-
-## V6.2
-Correcciones de historial, catálogo, referencias de clientes, paginación e instalación PWA.

@@ -15,26 +15,35 @@ const DEFAULT_CATALOG=[
 {name:'Almohadas y cojines',price:30,unit:'Pieza',type:'piece',variable:true,group:'Otros artículos'},
 {name:'Mantel',price:20,unit:'Pieza',type:'piece',group:'Otros artículos'},
 {name:'Cortina',price:30,unit:'Par',type:'piece',group:'Otros artículos'},
-{name:'Otro artículo',price:null,unit:'Pieza',type:'piece',custom:true,group:'Otros artículos'}
 ];
 let CATALOG=loadCatalog();
 
-let items=[],payment='pending',currentFolio=null,currentRecordKey=null,deferredPrompt=null;
-let historyPage=1; const HISTORY_PAGE_SIZE=4;
+let items=[],payment='pending',currentFolio=null,currentRecordKey=null,deferredPrompt=null,historyPage=1;
 const $=id=>document.getElementById(id);const money=n=>'$'+Number(n||0).toFixed(2);
-function loadCatalog(){try{const saved=JSON.parse(localStorage.getItem('gc_catalog_v6')||'null');return Array.isArray(saved)&&saved.length?saved:JSON.parse(JSON.stringify(DEFAULT_CATALOG))}catch{return JSON.parse(JSON.stringify(DEFAULT_CATALOG))}}
-function persistCatalog(){localStorage.setItem('gc_catalog_v6',JSON.stringify(CATALOG))}
+function loadCatalog(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('gc_catalog_v62')||localStorage.getItem('gc_catalog_v6')||'null');
+  const source=Array.isArray(saved)&&saved.length?saved:DEFAULT_CATALOG;
+  return source.filter(x=>!x.custom).map(x=>({...x}));
+ }catch{return JSON.parse(JSON.stringify(DEFAULT_CATALOG))}
+}
+function persistCatalog(){localStorage.setItem('gc_catalog_v62',JSON.stringify(CATALOG))}
 function catalogPrice(x){return x.price===null||x.price===''?'':Number(x.price)}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
-function getHistory(){try{return JSON.parse(localStorage.getItem('gc_history_v6')||'[]')}catch{return[]}}
-function getRefs(){try{return JSON.parse(localStorage.getItem('gc_refs_v6')||'[]')}catch{return[]}}
-function saveRef(v){v=(v||'').trim();if(!v)return;let a=getRefs();if(!a.some(x=>x.toLowerCase()===v.toLowerCase())){a.unshift(v);localStorage.setItem('gc_refs_v6',JSON.stringify(a.slice(0,100)))}}
-function refSuggestions(){const r=($('reference')?.value||'').trim().toLowerCase();const box=$('referenceSuggestions');if(!box)return;const vals=getRefs().filter(x=>!r||x.toLowerCase().includes(r)).slice(0,6);box.innerHTML=vals.map(x=>`<button type="button" class="ref-suggestion" data-ref="${esc(x)}">${esc(x)}</button>`).join('');box.classList.toggle('hidden',!vals.length);box.querySelectorAll('.ref-suggestion').forEach(b=>b.onclick=()=>{$('reference').value=b.dataset.ref;box.classList.add('hidden')})}
-function setHistory(h){localStorage.setItem('gc_history_v6',JSON.stringify(h))}
-function nextFolio(){let n=Number(localStorage.getItem('gc_next_folio_v6')||1);localStorage.setItem('gc_next_folio_v6',String(n+1));return '#'+String(n).padStart(5,'0')}
+function getHistory(){
+ try{
+  const raw=localStorage.getItem('gc_history_v62')||localStorage.getItem('gc_history_v6')||'[]';
+  return JSON.parse(raw);
+ }catch{return[]}
+}
+function setHistory(h){localStorage.setItem('gc_history_v62',JSON.stringify(h))}
+function nextFolio(){
+ let n=Number(localStorage.getItem('gc_next_folio_v62')||localStorage.getItem('gc_next_folio_v6')||1);
+ localStorage.setItem('gc_next_folio_v62',String(n+1));
+ return '#'+String(n).padStart(5,'0')
+}
 function ensureFolio(){if(!currentFolio)currentFolio=nextFolio();return currentFolio}
-function selected(){return CATALOG[Number($('article').value)]||CATALOG[0]}
 function qtyText(q,u){const n=Number(q);if(u==='Kg')return `${n} kg`;const map={Pieza:['pza','pzas'],Par:['par','pares'],Juego:['juego','juegos']};const m=map[u]||[u,u];return `${n} ${n===1?m[0]:m[1]}`}
 function updateForm(){const x=selected();$('unit').textContent=x.unit;$('price').value=catalogPrice(x);$('qty').value=1;$('qty').step=x.type==='weight'?'0.01':'1';$('qty').min=x.type==='weight'?'0.01':'1';$('customWrap').classList.toggle('hidden',!x.custom);if(x.custom)$('customName').focus();updateLine()}
 function updateLine(){const q=Number($('qty').value)||0,p=Number($('price').value)||0;$('lineTotal').textContent=money(q*p)}
@@ -42,54 +51,106 @@ function renderItems(){const total=items.reduce((s,x)=>s+x.total,0);$('count').t
 function addItem(){const x=selected(),q=Number($('qty').value),p=$('price').value===''?NaN:Number($('price').value);if(!(q>0)||!Number.isFinite(p)||p<0){toast('Revisa cantidad y precio');return}const name=x.custom?($('customName').value.trim()||'Otro artículo'):x.name;items.push({name,qty:q,unit:x.unit,price:p,total:q*p});renderItems();$('qty').value=1;updateLine();toast('Artículo agregado')}
 function clearTicket(){if(items.length&&!confirm('¿Limpiar todos los artículos de este ticket?'))return;items=[];currentFolio=null;currentRecordKey=null;renderItems();toast('Ticket limpio')}
 function setPayment(v){payment=v;document.querySelectorAll('.pay').forEach(b=>b.classList.toggle('active',b.dataset.pay===v));$('methodWrap').classList.toggle('hidden',v!=='paid')}
-function snapshot(){return {folio:ensureFolio(),client:$('client').value.trim(),reference:$('reference').value.trim(),notes:$('notes').value.trim(),items:JSON.parse(JSON.stringify(items)),total:items.reduce((s,x)=>s+x.total,0),payment,method:$('method').value,date:new Date().toISOString()}}
-function saveRecord(){if(!items.length){toast('Agrega al menos un artículo');return null}const rec=snapshot();saveRef(rec.reference);let h=getHistory();const idx=currentRecordKey?h.findIndex(x=>x.key===currentRecordKey):h.findIndex(x=>x.folio===rec.folio);if(idx>=0){rec.key=h[idx].key;h[idx]={...h[idx],...rec};currentRecordKey=rec.key}else{rec.key=crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());h.unshift(rec);currentRecordKey=rec.key}setHistory(h.slice(0,100));renderHistory();return rec}
-function loadRecord(key){const rec=getHistory().find(x=>x.key===key);if(!rec)return;currentRecordKey=key;currentFolio=rec.folio;items=JSON.parse(JSON.stringify(rec.items||[]));$('client').value=rec.client||'';$('reference').value=rec.reference||'';$('notes').value=rec.notes||'';$('method').value=rec.method||'Efectivo';setPayment(rec.payment||'pending');renderItems();showView('new');$('screenTitle').textContent='Actualizar ticket';$('screenSubtitle').textContent=`Editando ${rec.folio} · los cambios conservan el mismo folio`;window.scrollTo({top:0,behavior:'smooth'});toast(`${rec.folio} cargado para editar`)}
+function snapshot(){
+ return {
+  folio:ensureFolio(),
+  client:$('client').value.trim(),
+  reference:$('clientRef').value.trim(),
+  notes:$('notes').value.trim(),
+  items:JSON.parse(JSON.stringify(items)),
+  total:items.reduce((s,x)=>s+x.total,0),
+  payment,
+  method:$('method').value,
+  date:new Date().toISOString()
+ }
+}
+function saveRecord(){if(!items.length){toast('Agrega al menos un artículo');return null}const rec=snapshot();let h=getHistory();const idx=currentRecordKey?h.findIndex(x=>x.key===currentRecordKey):h.findIndex(x=>x.folio===rec.folio);if(idx>=0){rec.key=h[idx].key;h[idx]={...h[idx],...rec};currentRecordKey=rec.key}else{rec.key=crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());h.unshift(rec);currentRecordKey=rec.key}setHistory(h.slice(0,100));renderHistory();return rec}
+function loadRecord(key){const rec=getHistory().find(x=>x.key===key);if(!rec)return;currentRecordKey=key;currentFolio=rec.folio;items=JSON.parse(JSON.stringify(rec.items||[]));$('client').value=rec.client||'';$('clientRef').value=rec.reference||'';$('notes').value=rec.notes||'';$('method').value=rec.method||'Efectivo';setPayment(rec.payment||'pending');renderItems();showView('new');$('screenTitle').textContent='Actualizar ticket';$('screenSubtitle').textContent=`Editando ${rec.folio} · los cambios conservan el mismo folio`;window.scrollTo({top:0,behavior:'smooth'});toast(`${rec.folio} cargado para editar`)}
 function renderHistory(){
- const h=getHistory(),q=($('historySearch')?.value||'').toLowerCase().trim(), filter=$('historyFilter')?.value||'all';
- const list=h.filter(x=>(!q||(x.folio+' '+(x.client||'')+' '+(x.reference||'')).toLowerCase().includes(q))&&
-   (filter==='all'||(filter==='paid'?x.payment==='paid':x.payment!=='paid')));
- const pages=Math.max(1,Math.ceil(list.length/HISTORY_PAGE_SIZE)); historyPage=Math.min(Math.max(1,historyPage),pages);
- const slice=list.slice((historyPage-1)*HISTORY_PAGE_SIZE,historyPage*HISTORY_PAGE_SIZE);
- $('historyList').innerHTML=slice.map(x=>`<div class="history-card"><div class="history-top"><div><div class="folio">${esc(x.folio)}</div><div class="history-client">${esc(x.client||'Cliente sin nombre')}${x.reference?` <span class="history-ref">· ${esc(x.reference)}</span>`:''}</div><div class="history-date">${new Date(x.date).toLocaleString('es-MX')}</div></div><div class="history-total">${money(x.total)}</div></div><div class="history-bottom"><span class="status-pill ${x.payment==='paid'?'paid':'pending'}">${x.payment==='paid'?'PAGADO · '+esc(x.method||''):'PENDIENTE DE PAGO'}</span><button class="edit-btn" data-edit="${esc(x.key)}">Editar ticket</button></div></div>`).join('');
- $('historyEmpty').classList.toggle('hidden',list.length>0);
- const pag=$('historyPagination'); if(pag){pag.innerHTML=pages>1?`<button class="page-btn" data-page="${historyPage-1}" ${historyPage===1?'disabled':''}>Anterior</button><span>Página ${historyPage} de ${pages}</span><button class="page-btn" data-page="${historyPage+1}" ${historyPage===pages?'disabled':''}>Siguiente</button>`:'';pag.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{historyPage=Number(b.dataset.page);renderHistory()})}
+ const h=getHistory();
+ const q=($('historySearch')?.value||'').toLowerCase().trim();
+ const filter=$('historyFilter')?.value||'all';
+ const filtered=h.filter(x=>{
+   const hay=(x.folio+' '+(x.client||'')+' '+(x.reference||'')).toLowerCase();
+   const matchesSearch=!q||hay.includes(q);
+   const matchesFilter=filter==='all'||(filter==='paid'?x.payment==='paid':x.payment!=='paid');
+   return matchesSearch&&matchesFilter;
+ });
+ const pageSize=4;
+ const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+ historyPage=Math.min(Math.max(historyPage,1),pages);
+ const pageItems=filtered.slice((historyPage-1)*pageSize,historyPage*pageSize);
+ $('historyList').innerHTML=pageItems.map(x=>{
+   const who=esc(x.client||'Cliente sin nombre');
+   const ref=x.reference?`<span class="history-ref">${esc(x.reference)}</span>`:'';
+   return `<div class="history-card">
+    <div class="history-top"><div><div class="folio">${esc(x.folio)}</div><div class="history-client">${who}${ref}</div><div class="history-date">${new Date(x.date).toLocaleString('es-MX')}</div></div><div class="history-total">${money(x.total)}</div></div>
+    <div class="history-bottom"><span class="status-pill ${x.payment==='paid'?'paid':'pending'}">${x.payment==='paid'?'PAGADO · '+esc(x.method||''):'PENDIENTE DE PAGO'}</span><button class="edit-btn" data-edit="${esc(x.key)}">Editar ticket</button></div>
+   </div>`;
+ }).join('');
+ $('historyEmpty').classList.toggle('hidden',filtered.length>0);
+ $('historyEmpty').innerHTML=filtered.length===0?`<div class="empty-icon">☷</div><p>No hay resultados</p><small>Prueba otro filtro o término de búsqueda.</small>`:'';
+ $('historyPageInfo').textContent=`Página ${historyPage} de ${pages} · ${filtered.length} ticket${filtered.length===1?'':'s'}`;
+ $('historyPrev').disabled=historyPage<=1;
+ $('historyNext').disabled=historyPage>=pages;
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>loadRecord(b.dataset.edit));
 }
 function renderCatalog(){
+ const groups=['Servicios por kilo & toallas','Juegos de sábanas','Edredones & cobertores','Otros artículos'];
  let last='';
  $('catalogList').innerHTML=CATALOG.map((x,i)=>{
    const g=x.group!==last?`<div class="catalog-group">${esc(x.group)}</div>`:'';
    last=x.group;
    return `${g}<div class="catalog-item" data-cat="${i}">
     <div class="catalog-fields">
-      <input class="cat-name" data-cat="${i}" value="${esc(x.name)}" aria-label="Nombre">
-      <select class="cat-unit" data-cat="${i}">${['Kg','Pieza','Par','Juego'].map(u=>`<option ${u===x.unit?'selected':''}>${u}</option>`).join('')}</select>
-      <div class="cat-price-wrap"><span>$</span><input class="cat-price" data-cat="${i}" type="number" min="0" step="0.01" value="${x.price??''}" placeholder="Precio"></div>
-      <select class="cat-group" data-cat="${i}">${['Servicios por kilo & toallas','Juegos de sábanas','Edredones & cobertores','Otros artículos'].map(g=>`<option ${g===x.group?'selected':''}>${g}</option>`).join('')}</select>
-      <div class="cat-actions"><button class="cat-save" data-cat="${i}">Guardar</button><button class="cat-delete" data-cat="${i}">Eliminar</button></div>
+     <input class="cat-name" data-cat="${i}" value="${esc(x.name)}" aria-label="Nombre del artículo">
+     <select class="cat-unit" data-cat="${i}" aria-label="Unidad">${['Kg','Pieza','Par','Juego'].map(u=>`<option ${u===x.unit?'selected':''}>${u}</option>`).join('')}</select>
+     <div class="cat-price-wrap"><span>$</span><input class="cat-price" data-cat="${i}" type="number" min="0" step="0.01" value="${x.price??''}" placeholder="Precio"></div>
+     <select class="cat-group" data-cat="${i}" aria-label="Sección">${groups.map(g=>`<option ${g===x.group?'selected':''}>${g}</option>`).join('')}</select>
+     <div class="cat-actions"><button class="cat-save" data-cat="${i}">Guardar</button><button class="cat-delete" data-cat="${i}">Eliminar</button></div>
     </div>
    </div>`;
  }).join('');
- document.querySelectorAll('.cat-save').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.cat),r=b.closest('.catalog-item');const name=r.querySelector('.cat-name').value.trim(),price=r.querySelector('.cat-price').value; if(!name){toast('Escribe el nombre');return} CATALOG[i]={...CATALOG[i],name,unit:r.querySelector('.cat-unit').value,price:price===''?null:Number(price),group:r.querySelector('.cat-group').value};persistCatalog();refreshArticleOptions();renderCatalog();toast('Artículo actualizado')});
- document.querySelectorAll('.cat-delete').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.cat);if(confirm(`¿Eliminar "${CATALOG[i].name}" del catálogo?`)){CATALOG.splice(i,1);persistCatalog();refreshArticleOptions();renderCatalog();toast('Artículo eliminado del catálogo')}});
+ document.querySelectorAll('.cat-save').forEach(b=>b.onclick=()=>{
+   const i=Number(b.dataset.cat),row=b.closest('.catalog-item');
+   const name=row.querySelector('.cat-name').value.trim();
+   const unit=row.querySelector('.cat-unit').value;
+   const raw=row.querySelector('.cat-price').value;
+   const group=row.querySelector('.cat-group').value;
+   if(!name||raw===''){toast('Completa nombre y precio');return}
+   CATALOG[i]={...CATALOG[i],name,unit,price:Number(raw),group,custom:false};
+   persistCatalog();refreshArticleOptions();updateForm();renderCatalog();toast('Artículo actualizado');
+ });
+ document.querySelectorAll('.cat-delete').forEach(b=>b.onclick=()=>{
+   const i=Number(b.dataset.cat),name=CATALOG[i]?.name||'este artículo';
+   if(!confirm(`¿Eliminar "${name}" del catálogo? Los tickets históricos no se modificarán.`))return;
+   CATALOG.splice(i,1);persistCatalog();refreshArticleOptions();updateForm();renderCatalog();toast('Artículo eliminado del catálogo');
+ });
+}
+function addCatalogItem(){
+ const name=$('newCatName').value.trim(),unit=$('newCatUnit').value,price=$('newCatPrice').value,group=$('newCatGroup').value;
+ if(!name||price===''){toast('Completa nombre y precio');return}
+ CATALOG.push({name,price:Number(price),unit,type:unit==='Kg'?'weight':'piece',group,custom:false});
+ persistCatalog();refreshArticleOptions();renderCatalog();
+ $('newCatName').value='';$('newCatPrice').value='';
+ toast('Artículo agregado al catálogo');
 }
 function refreshArticleOptions(){
- const sel=$('article'), old=Number(sel.value)||0; sel.innerHTML='';
- CATALOG.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${x.name} — ${x.price===null||x.price===''?'$':money(x.price)}/${x.unit}`;sel.appendChild(o)});
- const other=CATALOG.findIndex(x=>x.custom); if(other<0){const o=document.createElement('option');o.value='custom';o.textContent='Otro artículo — precio personalizado';sel.appendChild(o)}
- sel.value=CATALOG.length?String(Math.min(old,CATALOG.length-1)):'custom';
+ const sel=$('article'),old=Number(sel.value)||0;
+ sel.innerHTML='';
+ CATALOG.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${x.name} — ${money(x.price)}/${x.unit}`;sel.appendChild(o)});
+ const custom=document.createElement('option');custom.value='__custom__';custom.textContent='Otro artículo';sel.appendChild(custom);
+ sel.value=CATALOG.length?String(Math.min(old,CATALOG.length-1)):'__custom__';
 }
 function selected(){
  const v=$('article').value;
- if(v==='custom')return {name:'Otro artículo',price:null,unit:'Pieza',type:'piece',custom:true};
+ if(v==='__custom__')return {name:'Otro artículo',price:null,unit:'Pieza',type:'piece',custom:true};
  return CATALOG[Number(v)]||CATALOG[0];
 }
-function addCatalogItem(){const n=$('newCatName').value.trim(),u=$('newCatUnit').value,p=$('newCatPrice').value,g=$('newCatGroup').value;if(!n||p===''){toast('Completa nombre y precio');return}CATALOG.push({name:n,price:Number(p),unit:u,type:u==='Kg'?'weight':'piece',group:g});persistCatalog();refreshArticleOptions();renderCatalog();$('catalogForm').classList.add('hidden');$('newCatName').value='';$('newCatPrice').value='';toast('Artículo agregado al catálogo')}
 function dateParts(){const d=new Date();return {date:d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}),time:d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}}
-function ticketHTML(){const s=snapshot(),d=dateParts();const rows=s.items.map(x=>`<div class="trow"><div><strong>${esc(x.name)}</strong></div><div class="qty">${qtyText(x.qty,x.unit)}</div><div class="amount">${money(x.total)}</div></div>`).join('');return `<div class="ticket"><div class="ticket-top"><div class="ticket-brand"><strong>Guerrero</strong>Clean</div><div class="ticket-laundry">L A V A N D E R Í A</div><div class="ticket-title">TICKET DE SERVICIO</div><div class="ticket-sub">Lavado · Secado · Doblado</div><div class="ticket-meta"><div class="meta"><small>FOLIO</small><b>${esc(s.folio)}</b></div><div class="meta"><small>FECHA</small><b>${esc(d.date)}<br>${esc(d.time)}</b></div></div></div><div class="client-ticket"><small>CLIENTE</small><div class="client-row"><strong>${esc(s.client||'Cliente sin nombre')}</strong>${s.reference?`<span>${esc(s.reference)}</span>`:''}</div></div><div class="ticket-body"><div class="thead"><div>Servicio / Artículo</div><div style="text-align:center">Cantidad</div><div style="text-align:right">Importe</div></div>${rows}<div class="ticket-total"><b>TOTAL:</b><strong>${money(s.total)}</strong></div><div class="delivery">Entrega estimada: 24 – 48 hrs</div><div class="notes-ticket"><strong>Observaciones:</strong> ${esc(s.notes||'Sin observaciones')}</div><div class="status-ticket ${s.payment==='paid'?'paid':'pending'}">${s.payment==='paid'?`PAGADO · ${esc(s.method)}`:'PENDIENTE DE PAGO'}</div></div><div class="ticket-foot">¡Gracias por tu confianza!<small>GuerreroClean · Lavado · Secado · Doblado</small></div></div>`}
+function ticketHTML(){const s=snapshot(),d=dateParts();const rows=s.items.map(x=>`<div class="trow"><div><strong>${esc(x.name)}</strong></div><div class="qty">${qtyText(x.qty,x.unit)}</div><div class="amount">${money(x.total)}</div></div>`).join('');return `<div class="ticket"><div class="ticket-top"><div class="ticket-brand"><strong>Guerrero</strong>Clean</div><div class="ticket-laundry">L A V A N D E R Í A</div><div class="ticket-title">TICKET DE SERVICIO</div><div class="ticket-sub">Lavado · Secado · Doblado</div><div class="ticket-meta"><div class="meta"><small>FOLIO</small><b>${esc(s.folio)}</b></div><div class="meta"><small>FECHA</small><b>${esc(d.date)}<br>${esc(d.time)}</b></div></div></div><div class="client-ticket"><small>CLIENTE</small><div class="client-ticket-line"><strong>${esc(s.client||'Cliente sin nombre')}</strong>${s.reference?`<span>${esc(s.reference)}</span>`:''}</div></div><div class="ticket-body"><div class="thead"><div>Servicio / Artículo</div><div style="text-align:center">Cantidad</div><div style="text-align:right">Importe</div></div>${rows}<div class="ticket-total"><b>TOTAL:</b><strong>${money(s.total)}</strong></div><div class="delivery">Entrega estimada: 24 – 48 hrs</div><div class="notes-ticket"><strong>Observaciones:</strong> ${esc(s.notes||'Sin observaciones')}</div><div class="status-ticket ${s.payment==='paid'?'paid':'pending'}">${s.payment==='paid'?`PAGADO · ${esc(s.method)}`:'PENDIENTE DE PAGO'}</div></div><div class="ticket-foot">¡Gracias por tu confianza!<small>GuerreroClean · Lavado · Secado · Doblado</small></div></div>`}
 function openTicket(){if(!items.length){toast('Agrega al menos un artículo');return}ensureFolio();$('ticket').innerHTML=ticketHTML();$('modal').classList.remove('hidden');$('modal').setAttribute('aria-hidden','false')}
-function closeModal(){$('modal').classList.add('hidden');$('modal').setAttribute('aria-hidden','true');if(currentRecordKey){currentRecordKey=null;currentFolio=null;$('screenTitle').textContent='Nuevo ticket';$('screenSubtitle').textContent='Registra el servicio de tu cliente'}}
+function closeModal(){$('modal').classList.add('hidden');$('modal').setAttribute('aria-hidden','true');if(currentRecordKey)resetTicketForm()}
 async function makeImageBlob(){
  const s=snapshot(), d=dateParts();
  const scale=2, width=900, pad=46, rowH=64, headerH=310, footerH=120;
@@ -121,6 +182,40 @@ async function saveImage(){try{ensureFolio();if(!items.length){toast('Agrega al 
 async function share(){try{ensureFolio();if(!items.length){toast('Agrega al menos un artículo');return}saveRecord();$('ticket').innerHTML=ticketHTML();const b=await makeImageBlob();const f=new File([b],`GuerreroClean_${ensureFolio().replace('#','')}.png`,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:`Ticket de servicio ${ensureFolio()} de GuerreroClean`,files:[f]});toast('Ticket compartido');return}if(navigator.share){await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:`Ticket de servicio ${ensureFolio()} de GuerreroClean`});toast('Abriendo opciones de compartir');return}const text=encodeURIComponent(`Ticket ${ensureFolio()} · GuerreroClean. La imagen se guardó en el teléfono para adjuntarla en WhatsApp.`);window.location.href=`https://wa.me/?text=${text}`}catch(e){console.error(e);toast('El navegador no permite compartir la imagen directamente. Usa Guardar imagen y adjúntala en WhatsApp.')}}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove('show'),2500)}
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active-view'));$('view-'+name).classList.add('active-view');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='history')renderHistory();if(name==='catalog')renderCatalog()}
-function installPrompt(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;$('installBtn').hidden=true;})}else toast('La instalación se realiza desde el menú ⋮ del navegador: “Instalar aplicación” o “Agregar a pantalla de inicio”.')}
-function init(){const sel=$('article');refreshArticleOptions();sel.addEventListener('change',updateForm);$('reference').addEventListener('input',refSuggestions);$('reference').addEventListener('focus',refSuggestions);document.addEventListener('click',e=>{if(!e.target.closest('.reference-wrap'))$('referenceSuggestions')?.classList.add('hidden')});$('historyFilter').addEventListener('change',()=>{historyPage=1;renderHistory()});$('qty').addEventListener('input',updateLine);$('price').addEventListener('input',updateLine);$('addBtn').addEventListener('click',addItem);$('addCatalogBtn').addEventListener('click',()=>$('catalogForm').classList.toggle('hidden'));$('saveCatalogBtn').addEventListener('click',addCatalogItem);$('clearBtn').addEventListener('click',clearTicket);$('generateBtn').addEventListener('click',openTicket);$('close').addEventListener('click',closeModal);$('saveImg').addEventListener('click',saveImage);$('shareBtn').addEventListener('click',share);$('historySearch').addEventListener('input',renderHistory);$('installBtn').addEventListener('click',installPrompt);$('menuInstall').addEventListener('click',installPrompt);$('menuBtn').addEventListener('click',()=>$('menuPanel').classList.toggle('hidden'));$('menuClose').addEventListener('click',()=>$('menuPanel').classList.add('hidden'));$('menuClearHistory').addEventListener('click',()=>{if(confirm('¿Borrar todo el historial guardado en este dispositivo?')){localStorage.removeItem('gc_history_v6');historyPage=1;renderHistory();toast('Historial eliminado')}});document.querySelectorAll('.pay').forEach(b=>b.addEventListener('click',()=>setPayment(b.dataset.pay)));document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));updateForm();renderItems();renderHistory();renderCatalog();if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js').catch(console.error);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false;});window.addEventListener('online',()=>{$('offlineBar').classList.add('hidden');toast('Conexión restablecida')});window.addEventListener('offline',()=>{$('offlineBar').classList.remove('hidden');toast('Sin conexión · datos locales disponibles')});if(!navigator.onLine)$('offlineBar').classList.remove('hidden')}
+function installPrompt(){
+ if(deferredPrompt){
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;});
+  return;
+ }
+ toast('Para instalar, abre el menú ⋮ de Chrome y selecciona “Instalar aplicación” o “Agregar a pantalla de inicio”.');
+}
+function init(){
+ const sel=$('article');refreshArticleOptions();
+ sel.addEventListener('change',updateForm);
+ $('qty').addEventListener('input',updateLine);$('price').addEventListener('input',updateLine);
+ $('addBtn').addEventListener('click',addItem);$('clearBtn').addEventListener('click',clearTicket);
+ $('generateBtn').addEventListener('click',openTicket);$('close').addEventListener('click',closeModal);
+ $('saveImg').addEventListener('click',saveImage);$('shareBtn').addEventListener('click',share);
+ $('historySearch').addEventListener('input',()=>{historyPage=1;renderHistory()});
+ $('historyFilter').addEventListener('change',()=>{historyPage=1;renderHistory()});
+ $('historyPrev').addEventListener('click',()=>{historyPage--;renderHistory()});
+ $('historyNext').addEventListener('click',()=>{historyPage++;renderHistory()});
+ $('installBtn')?.addEventListener('click',installPrompt);$('menuInstall').addEventListener('click',installPrompt);
+ $('menuBtn').addEventListener('click',()=>$('menuPanel').classList.toggle('hidden'));
+ $('menuClose').addEventListener('click',()=>$('menuPanel').classList.add('hidden'));
+ $('menuClearHistory').addEventListener('click',()=>{if(confirm('¿Borrar todo el historial guardado en este dispositivo?')){localStorage.removeItem('gc_history_v62');localStorage.removeItem('gc_history_v6');historyPage=1;renderHistory();toast('Historial eliminado')}});
+ $('newCatBtn').addEventListener('click',addCatalogItem);
+ document.querySelectorAll('.pay').forEach(b=>b.addEventListener('click',()=>setPayment(b.dataset.pay)));
+ document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+ $('clientRef').addEventListener('input',updateReferenceSuggestions);
+ $('clientRef').addEventListener('focus',updateReferenceSuggestions);
+ document.addEventListener('click',e=>{if(!e.target.closest('.reference-wrap'))$('referenceSuggestions')?.classList.add('hidden')});
+ updateForm();renderItems();renderHistory();renderCatalog();
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(r=>r.update()).catch(console.error);
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+ window.addEventListener('online',()=>{$('offlineBar').classList.add('hidden');toast('Conexión restablecida')});
+ window.addEventListener('offline',()=>{$('offlineBar').classList.remove('hidden');toast('Sin conexión · datos locales disponibles')});
+ if(!navigator.onLine)$('offlineBar').classList.remove('hidden');
+}
 window.addEventListener('DOMContentLoaded',init);
