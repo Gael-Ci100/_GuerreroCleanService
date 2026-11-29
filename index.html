@@ -42,8 +42,9 @@
         <div class="card-head"><div><span class="eyebrow">CLIENTE</span><h2>Datos del cliente</h2></div><span class="optional">Opcional</span></div>
         <label class="field-label" for="client">Nombre</label>
         <div class="input-icon"><span>♙</span><input id="client" type="text" placeholder="Nombre del cliente" autocomplete="name"></div>
-        <label class="field-label" for="clientRef">Referencia <span class="field-optional">(opcional)</span></label>
-        <div class="reference-wrap"><input id="clientRef" type="text" placeholder="Ej. Mercado, Centro, La Zinca" autocomplete="off"><div id="referenceSuggestions" class="reference-suggestions hidden"></div></div>
+        <label class="field-label" for="clientRef">Referencia <span class="optional">Opcional</span></label>
+        <input id="clientRef" type="text" placeholder="Mercado, Centro, La Zinca…" autocomplete="off">
+        <div id="refSuggestions" class="suggestions hidden"></div>
       </section>
 
       <section class="card">
@@ -91,27 +92,16 @@
 
     <section id="view-history" class="view">
       <div class="screen-heading"><div class="section-icon">☷</div><div><span class="kicker">REGISTROS</span><h1>Historial</h1><p>Consulta y actualiza tickets guardados.</p></div></div>
-      <div class="search-row"><span>⌕</span><input id="historySearch" type="search" placeholder="Buscar por folio, cliente o referencia"></div>
-      <div class="history-filter-row"><label for="historyFilter">Estado</label><select id="historyFilter"><option value="all">Todos</option><option value="paid">Pagados</option><option value="pending">Pendientes</option></select></div>
+      <div class="search-row"><span>⌕</span><input id="historySearch" type="search" placeholder="Buscar por folio, cliente o referencia"></div><div class="history-filters"><button class="history-filter active" data-filter="all">Todos</button><button class="history-filter" data-filter="paid">Pagados</button><button class="history-filter" data-filter="pending">Pendientes</button></div><div id="historyPagination" class="history-pagination"></div>
       <div id="historyList"></div>
-      <div class="history-pagination"><button id="historyPrev" class="page-btn">‹ Anterior</button><span id="historyPageInfo">Página 1 de 1 · 0 tickets</span><button id="historyNext" class="page-btn">Siguiente ›</button></div>
       <div id="historyEmpty" class="empty-state hidden"><div class="empty-icon">☷</div><p>No hay tickets guardados</p><small>Los tickets se almacenan localmente en este dispositivo.</small></div>
     </section>
 
     <section id="view-catalog" class="view">
       <div class="screen-heading"><div class="section-icon">▤</div><div><span class="kicker">PRECIOS</span><h1>Catálogo</h1><p>Precios configurados en GuerreroClean.</p></div></div>
-      <section class="card catalog-add-card">
-        <div class="card-head"><div><span class="eyebrow">NUEVO ARTÍCULO</span><h2>Agregar al catálogo</h2></div></div>
-        <div class="catalog-add-grid">
-          <div><label class="field-label" for="newCatName">Nombre</label><input id="newCatName" type="text" placeholder="Ej. Cortina de baño"></div>
-          <div><label class="field-label" for="newCatUnit">Unidad</label><select id="newCatUnit"><option>Kg</option><option selected>Pieza</option><option>Par</option><option>Juego</option></select></div>
-          <div><label class="field-label" for="newCatPrice">Precio</label><input id="newCatPrice" type="number" min="0" step="0.01" placeholder="0.00"></div>
-          <div><label class="field-label" for="newCatGroup">Sección</label><select id="newCatGroup"><option>Servicios por kilo &amp; toallas</option><option>Juegos de sábanas</option><option>Edredones &amp; cobertores</option><option selected>Otros artículos</option></select></div>
-        </div>
-        <button id="newCatBtn" class="primary-btn">＋ Agregar nuevo artículo</button>
-      </section>
+      <div class="catalog-toolbar"><button id="catalogAddSection" class="secondary-btn">＋ Crear nueva sección</button></div><section class="card catalog-add-card"><div class="card-head"><div><span class="eyebrow">NUEVO ARTÍCULO</span><h2>Agregar artículo</h2></div></div><div class="catalog-add-grid"><input id="newCatName" type="text" placeholder="Nombre del artículo"><select id="newCatUnit"><option>Kg</option><option>Pieza</option><option>Par</option><option>Juego</option></select><input id="newCatPrice" type="number" min="0" step="0.01" placeholder="Precio"><select id="newCatGroup"></select><button id="catalogAddItem" class="primary-btn compact">＋ Agregar</button></div></section>
       <div id="catalogList" class="catalog-list"></div>
-      <div class="catalog-note">Los datos del catálogo se guardan en el dispositivo. “Otro artículo” en Nuevo ticket es temporal y no se guarda aquí.</div>
+      <div class="catalog-note">Los datos del catálogo se guardan en el dispositivo. No se requiere una base de datos externa.</div>
     </section>
   </main>
 
