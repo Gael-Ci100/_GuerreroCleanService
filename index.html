@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07589b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="GuerreroClean · gestión de tickets de lavandería">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>GuerreroClean · Servicio</title>
+</head>
+<body>
+  <div id="offlineBar" class="offline-bar hidden">Sin conexión · GuerreroClean sigue disponible con los datos guardados</div>
+  <header class="app-header">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true"><span>GC</span><i></i></div>
+      <div>
+        <div class="brand-name"><strong>Guerrero</strong>Clean</div>
+        <div class="brand-sub">L A V A N D E R Í A</div>
+        <div class="brand-services">Lavado · Secado · Doblado</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="installBtn" class="icon-btn" title="Instalar GuerreroClean" hidden>⇩</button>
+      <button id="menuBtn" class="icon-btn" title="Menú">⋮</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="view-new" class="view active-view">
+      <div class="screen-heading">
+        <div class="section-icon ticket-icon">▱</div>
+        <div><span class="kicker">OPERACIÓN</span><h1 id="screenTitle">Nuevo ticket</h1><p id="screenSubtitle">Registra el servicio de tu cliente</p></div>
+      </div>
+
+      <section class="card customer-card">
+        <div class="card-head"><div><span class="eyebrow">CLIENTE</span><h2>Datos del cliente</h2></div><span class="optional">Opcional</span></div>
+        <label class="field-label" for="client">Nombre</label>
+        <div class="input-icon"><span>♙</span><input id="client" type="text" placeholder="Nombre del cliente" autocomplete="name"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><span class="eyebrow">SERVICIO</span><h2>Agregar artículo</h2></div></div>
+        <label class="field-label" for="article">Artículo</label>
+        <div class="select-wrap"><select id="article"></select><span>⌄</span></div>
+        <div id="customWrap" class="custom-panel hidden">
+          <label class="field-label" for="customName">Nombre del artículo</label>
+          <input id="customName" type="text" placeholder="Ej. Cortina grande">
+        </div>
+        <div class="form-grid">
+          <div><label class="field-label" for="qty">Cantidad</label><input id="qty" type="number" min="0.01" step="0.01" value="1" inputmode="decimal"></div>
+          <div><label class="field-label" for="unit">Unidad</label><div id="unit" class="readonly-field">Kg</div></div>
+          <div><label class="field-label" for="price">Precio</label><div class="money-input"><span>$</span><input id="price" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+        </div>
+        <div class="calculation"><span>Importe del artículo</span><strong id="lineTotal">$20.00</strong></div>
+        <button id="addBtn" class="primary-btn">＋ <span>Agregar artículo</span></button>
+      </section>
+
+      <section class="card">
+        <div class="card-head row-head"><div><span class="eyebrow">DETALLE</span><h2>Artículos del ticket</h2><p id="count" class="muted">0 artículos</p></div><button id="clearBtn" class="ghost-danger">Limpiar</button></div>
+        <div id="items" class="items-list"></div>
+        <div id="empty" class="empty-state"><div class="empty-icon">▱</div><p>Aún no hay artículos</p><small>Agrega los servicios que recibiste.</small></div>
+      </section>
+
+      <section class="card payment-card">
+        <div class="card-head"><div><span class="eyebrow">COBRO</span><h2>Estado de pago</h2></div></div>
+        <div class="segmented"><button class="pay active" data-pay="pending">Pendiente</button><button class="pay" data-pay="paid">Pagado</button></div>
+        <div id="methodWrap" class="method-row hidden">
+          <label class="field-label" for="method">Método</label>
+          <div class="select-wrap"><select id="method"><option>Efectivo</option><option>Transferencia</option></select><span>⌄</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><span class="eyebrow">NOTAS</span><h2>Observaciones</h2></div></div>
+        <textarea id="notes" rows="3" placeholder="Sin observaciones"></textarea>
+      </section>
+
+      <section class="total-panel">
+        <div><span>Total del servicio</span><strong id="total">$0.00</strong></div>
+        <button id="generateBtn" class="primary-btn compact">Ver ticket</button>
+      </section>
+
+      <div id="installCard" class="install-card hidden">
+        <div class="install-symbol">⇩</div><div><strong>Instala GuerreroClean</strong><p>Acceso rápido desde tu pantalla de inicio.</p></div><button id="installCardBtn">Instalar</button>
+      </div>
+    </section>
+
+    <section id="view-history" class="view">
+      <div class="screen-heading"><div class="section-icon">☷</div><div><span class="kicker">REGISTROS</span><h1>Historial</h1><p>Consulta y actualiza tickets guardados.</p></div></div>
+      <div class="search-row"><span>⌕</span><input id="historySearch" type="search" placeholder="Buscar por folio o cliente"></div>
+      <div id="historyList"></div>
+      <div id="historyEmpty" class="empty-state hidden"><div class="empty-icon">☷</div><p>No hay tickets guardados</p><small>Los tickets se almacenan localmente en este dispositivo.</small></div>
+    </section>
+
+    <section id="view-catalog" class="view">
+      <div class="screen-heading"><div class="section-icon">▤</div><div><span class="kicker">PRECIOS</span><h1>Catálogo</h1><p>Precios configurados en GuerreroClean.</p></div></div>
+      <div id="catalogList" class="catalog-list"></div>
+      <div class="catalog-note">Los datos del catálogo se guardan en el dispositivo. No se requiere una base de datos externa.</div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" data-view="new"><span>＋</span><small>Nuevo ticket</small></button>
+    <button class="nav-btn" data-view="history"><span>☷</span><small>Historial</small></button>
+    <button class="nav-btn" data-view="catalog"><span>▤</span><small>Catálogo</small></button>
+  </nav>
+
+  <div id="modal" class="modal hidden" aria-hidden="true">
+    <div class="modal-card">
+      <button id="close" class="close-btn" aria-label="Cerrar">×</button>
+      <div id="ticket"></div>
+      <div class="share-row"><button id="shareBtn" class="whatsapp-btn">● Compartir por WhatsApp</button><button id="saveImg" class="secondary-btn">⇩ Guardar imagen</button></div>
+      <p id="shareHint" class="share-hint">El mismo folio se conserva al guardar o compartir.</p>
+    </div>
+  </div>
+
+  <div id="menuPanel" class="menu-panel hidden"><button id="menuClose">×</button><strong>GuerreroClean</strong><button id="menuInstall">Instalar aplicación</button><button id="menuClearHistory">Borrar historial local</button><p>Los tickets se guardan en este dispositivo. No se usa una base de datos externa.</p></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
