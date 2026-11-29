@@ -1,4 +1,4 @@
-# GuerreroClean V5
+# GC Laundry V6
 
 PWA móvil para gestión de tickets de lavandería, diseñada para GitHub Pages.
 
@@ -25,12 +25,10 @@ PWA móvil para gestión de tickets de lavandería, diseñada para GitHub Pages.
 ## Datos
 Los tickets se guardan en el navegador/dispositivo mediante `localStorage`. Si se borra el almacenamiento del sitio o se cambia de dispositivo/navegador, esos datos no se transfieren automáticamente. No hay sincronización entre teléfonos.
 
-
-## V6 changes
-- PWA name/short name: GC Laundry.
-- Header keeps GuerreroClean branding and shows the installation action only in the header.
-- Catalog prices, names and units are editable and persist locally.
-- Otro artículo starts at $0 and its price field is blank until specified.
-- Local history/folio storage was migrated to V6; the first folio is #00001 on a fresh V6 storage.
-- Android-friendly ticket PNG generation is retained with Save Image and Web Share controls.
-- New 192×192 and 512×512 GC Laundry icons.
+## V6
+- Encabezado con marca alineada y botón Instalar aplicación únicamente arriba.
+- Catálogo editable: nombre, unidad y precio.
+- Otro artículo inicia sin precio; se debe capturar antes de agregarlo.
+- Folios de la nueva versión empiezan en #00001.
+- Generación de PNG mediante canvas nativo para evitar problemas de foreignObject en Android.
+- PWA renombrada a GC Laundry y Service Worker con caché V6.

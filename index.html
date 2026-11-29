@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="GC Laundry · gestión de tickets de lavandería">
+  <meta name="description" content="GuerreroClean · gestión de tickets de lavandería">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -19,14 +19,14 @@
   <header class="app-header">
     <div class="brand-block">
       <div class="brand-mark" aria-hidden="true"><span>GC</span><i></i></div>
-      <div>
+      <div class="brand-copy">
         <div class="brand-name"><strong>Guerrero</strong>Clean</div>
         <div class="brand-sub">L A V A N D E R Í A</div>
         <div class="brand-services">Lavado · Secado · Doblado</div>
       </div>
     </div>
     <div class="header-actions">
-      <button id="installBtn" class="install-header-btn" title="Instalar aplicación" hidden>Instalar aplicación</button>
+      <button id="installBtn" class="install-top" title="Instalar aplicación" hidden>Instalar aplicación</button>
       <button id="menuBtn" class="icon-btn" title="Menú">⋮</button>
     </div>
   </header>
@@ -85,8 +85,6 @@
         <div><span>Total del servicio</span><strong id="total">$0.00</strong></div>
         <button id="generateBtn" class="primary-btn compact">Ver ticket</button>
       </section>
-
-      
     </section>
 
     <section id="view-history" class="view">
@@ -97,8 +95,8 @@
     </section>
 
     <section id="view-catalog" class="view">
-      <div class="screen-heading"><div class="section-icon">▤</div><div><span class="kicker">PRECIOS</span><h1>Catálogo</h1><p>Edita nombres, unidades y precios directamente desde aquí.</p></div></div>
-      <div id="catalogList" class="catalog-list"></div><button id="addCatalogBtn" class="primary-btn compact">＋ Agregar artículo al catálogo</button>
+      <div class="screen-heading"><div class="section-icon">▤</div><div><span class="kicker">PRECIOS</span><h1>Catálogo</h1><p>Precios configurados en GuerreroClean.</p></div></div>
+      <div id="catalogList" class="catalog-list"></div>
       <div class="catalog-note">Los datos del catálogo se guardan en el dispositivo. No se requiere una base de datos externa.</div>
     </section>
   </main>
