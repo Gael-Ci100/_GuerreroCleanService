@@ -7,12 +7,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="GuerreroClean · gestión de tickets de lavandería">
+  <meta name="description" content="GC Laundry · gestión de tickets de lavandería">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
-  <title>GuerreroClean · Servicio</title>
+  <title>GC Laundry · Servicio</title>
 </head>
 <body>
   <div id="offlineBar" class="offline-bar hidden">Sin conexión · GuerreroClean sigue disponible con los datos guardados</div>
@@ -26,7 +26,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <button id="installBtn" class="icon-btn" title="Instalar GuerreroClean" hidden>⇩</button>
+      <button id="installBtn" class="install-header-btn" title="Instalar aplicación" hidden>Instalar aplicación</button>
       <button id="menuBtn" class="icon-btn" title="Menú">⋮</button>
     </div>
   </header>
@@ -86,9 +86,7 @@
         <button id="generateBtn" class="primary-btn compact">Ver ticket</button>
       </section>
 
-      <div id="installCard" class="install-card hidden">
-        <div class="install-symbol">⇩</div><div><strong>Instala GuerreroClean</strong><p>Acceso rápido desde tu pantalla de inicio.</p></div><button id="installCardBtn">Instalar</button>
-      </div>
+      
     </section>
 
     <section id="view-history" class="view">
@@ -99,8 +97,8 @@
     </section>
 
     <section id="view-catalog" class="view">
-      <div class="screen-heading"><div class="section-icon">▤</div><div><span class="kicker">PRECIOS</span><h1>Catálogo</h1><p>Precios configurados en GuerreroClean.</p></div></div>
-      <div id="catalogList" class="catalog-list"></div>
+      <div class="screen-heading"><div class="section-icon">▤</div><div><span class="kicker">PRECIOS</span><h1>Catálogo</h1><p>Edita nombres, unidades y precios directamente desde aquí.</p></div></div>
+      <div id="catalogList" class="catalog-list"></div><button id="addCatalogBtn" class="primary-btn compact">＋ Agregar artículo al catálogo</button>
       <div class="catalog-note">Los datos del catálogo se guardan en el dispositivo. No se requiere una base de datos externa.</div>
     </section>
   </main>
