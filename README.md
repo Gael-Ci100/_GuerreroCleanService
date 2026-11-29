@@ -1,4 +1,4 @@
-# GC Laundry V6
+# GC Laundry V6.4.1
 
 PWA móvil para gestión de tickets de lavandería, diseñada para GitHub Pages.
 
@@ -34,10 +34,17 @@ Los tickets se guardan en el navegador/dispositivo mediante `localStorage`. Si s
 - PWA renombrada a GC Laundry y Service Worker con caché V6.
 
 
-## V6.4
+## V6.4.1
 - Encabezado simplificado sin icono: GuerreroClean, LAVANDERÍA y Lavado · Secado · Doblado.
 - Historial: filtros Todos/Pagados/Pendientes con estilo visual integrado.
 - Catálogo: controles de crear sección y agregar artículo estandarizados y centrados.
 - Ticket: separación visual entre nombre y referencia del cliente.
 - Guardar imagen/Compartir: renderizado PNG con la misma composición visual del ticket mostrado.
-- Service Worker actualizado a caché V6.4.
+- Service Worker actualizado a caché V6.4.1.
+
+
+## V6.4.1
+- Referencias del cliente: sugerencias integradas visualmente con la interfaz.
+- Ticket: encabezado reorganizado, título con mayor contraste y menor espacio vacío.
+- Ticket: mejor separación de cliente, referencia, pago y mensaje final.
+- Guardar imagen y compartir mantienen la misma composición visual del ticket mostrado.
