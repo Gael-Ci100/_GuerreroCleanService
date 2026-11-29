@@ -1,7 +1,7 @@
 {
-  "name": "GC Laundry · Gestión de tickets V6.1",
+  "name": "GC Laundry · Gestión de tickets",
   "short_name": "GC Laundry",
-  "description": "Gestión de tickets de lavandería, historial, filtros y catálogo.",
+  "description": "Gestión de tickets de lavandería, historial y catálogo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
