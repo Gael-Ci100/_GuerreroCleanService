@@ -90,44 +90,52 @@ function closeModal(){$('modal').classList.add('hidden');$('modal').setAttribute
 async function makeImageBlob(){
   const node=$('ticket')?.querySelector('.ticket');
   if(!node) throw new Error('ticket-view-missing');
-  const rect=node.getBoundingClientRect(); const w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
-  const clone=node.cloneNode(true); clone.style.margin='0'; clone.style.width=`${w}px`; clone.style.maxWidth='none';
-  const css=[...document.styleSheets].flatMap(ss=>{try{return [...ss.cssRules].map(r=>r.cssText)}catch{return[]}}).join('\n');
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="margin:0;background:#fff;width:${w}px;min-height:${h}px"><style>${css}</style>${clone.outerHTML}</div></foreignObject></svg>`;
-  try{
-    const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}); const url=URL.createObjectURL(blob); const img=new Image();
-    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
-    const scale=2,c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
-    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('canvas-toBlob')),'image/png'));
-  }catch(e){
-    console.warn('Visual ticket capture fallback',e); return makeLegacyImageBlob();
-  }
+  const s=snapshot();
+  await (document.fonts?.ready||Promise.resolve());
+  const w=Math.max(320,Math.round(node.getBoundingClientRect().width||node.clientWidth||560));
+  const rows=s.items.length;
+  const headerH=Math.round(w*0.93), pad=Math.round(w*0.055), bodyW=w-pad*2;
+  const rowH=52, tableHead=46, clientH=72, footerH=86;
+  const h=headerH+clientH+18+tableHead+rows*rowH+14+64+46+44+28+footerH;
+  const scale=2, c=document.createElement('canvas'); c.width=w*scale;c.height=h*scale;
+  const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.textBaseline='alphabetic';
+  const rr=(x,y,ww,hh,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}};
+  const fit=(text,max,font,weight='400')=>{ctx.font=`${weight} ${font}px Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif`;let t=String(text??'');while(ctx.measureText(t).width>max&&t.length>2)t=t.slice(0,-2)+'…';return t};
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  const grad=ctx.createLinearGradient(0,0,w,headerH);grad.addColorStop(0,'#063d73');grad.addColorStop(.55,'#0868a5');grad.addColorStop(1,'#24b8d0');ctx.fillStyle=grad;ctx.fillRect(0,0,w,headerH);
+  ctx.fillStyle='#fff';ctx.font=`950 ${Math.max(24,w*.045)}px Inter, system-ui, sans-serif`;ctx.fillText('Guerrero',pad,Math.round(w*.09));ctx.font=`400 ${Math.max(24,w*.045)}px Inter, system-ui, sans-serif`;ctx.fillText('Clean',pad+ctx.measureText('Guerrero').width+7,Math.round(w*.09));
+  ctx.font=`800 ${Math.max(9,w*.015)}px Inter, system-ui, sans-serif`;ctx.letterSpacing='0px';ctx.fillText('L A V A N D E R Í A',pad,Math.round(w*.125));
+  ctx.font=`950 ${Math.max(15,w*.027)}px Inter, system-ui, sans-serif`;ctx.textAlign='center';rr(pad,Math.round(w*.17),bodyW,Math.round(w*.105),28,'rgba(255,255,255,.10)','rgba(255,255,255,.35)');ctx.fillText('TICKET DE SERVICIO',w/2,Math.round(w*.235));
+  ctx.textAlign='left';ctx.font=`400 ${Math.max(10,w*.016)}px Inter, system-ui, sans-serif`;ctx.fillText('Lavado · Secado · Doblado',pad,Math.round(w*.315));
+  const metaY=Math.round(w*.355), metaGap=9, metaW=(bodyW-metaGap)/2, metaH=Math.round(w*.145);[['FOLIO',s.folio],['FECHA',dateParts().date+'\n'+dateParts().time]].forEach((m,i)=>{const x=pad+i*(metaW+metaGap);rr(x,metaY,metaW,metaH,16,'rgba(255,255,255,.93)');ctx.fillStyle='#708895';ctx.font=`800 ${Math.max(9,w*.014)}px Inter, system-ui, sans-serif`;ctx.fillText(m[0],x+12,metaY+22);ctx.fillStyle='#123653';ctx.font=`700 ${Math.max(13,w*.022)}px Inter, system-ui, sans-serif`;String(m[1]).split('\n').forEach((ln,j)=>ctx.fillText(ln,x+12,metaY+43+j*19));});
+  let y=headerH+14;rr(pad,y,bodyW,clientH,16,'#dff3fb');ctx.fillStyle='#5d7784';ctx.font=`400 ${Math.max(9,w*.014)}px Inter, system-ui, sans-serif`;ctx.fillText('CLIENTE',pad+14,y+22);ctx.fillStyle='#123653';ctx.font=`700 ${Math.max(16,w*.027)}px Inter, system-ui, sans-serif`;ctx.fillText(fit(s.client||'Cliente sin nombre',bodyW*.62,Math.max(16,w*.027),'700'),pad+14,y+49);if(s.clientRef){ctx.fillStyle='#64808d';ctx.font=`700 ${Math.max(13,w*.022)}px Inter, system-ui, sans-serif`;ctx.textAlign='right';ctx.fillText(fit(s.clientRef,bodyW*.3,Math.max(13,w*.022),'700'),pad+bodyW-14,y+49);ctx.textAlign='left'}
+  y+=clientH+18;const th=46;rr(pad,y,bodyW,th,14,'#0a5f98');ctx.fillStyle='#fff';ctx.font=`950 ${Math.max(9,w*.014)}px Inter, system-ui, sans-serif`;ctx.fillText('Servicio / Artículo',pad+12,y+29);ctx.textAlign='center';ctx.fillText('Cantidad',pad+bodyW*.70,y+29);ctx.textAlign='right';ctx.fillText('Importe',pad+bodyW-12,y+29);ctx.textAlign='left';y+=th;
+  s.items.forEach((it,idx)=>{ctx.fillStyle='#fff';ctx.fillRect(pad,y,bodyW,rowH);ctx.strokeStyle='#d7e4ea';ctx.strokeRect(pad,y,bodyW,rowH);ctx.fillStyle='#123653';ctx.font=`700 ${Math.max(11,w*.017)}px Inter, system-ui, sans-serif`;ctx.fillText(fit(it.name,bodyW*.48,Math.max(11,w*.017),'700'),pad+14,y+32);ctx.font=`400 ${Math.max(10,w*.016)}px Inter, system-ui, sans-serif`;ctx.textAlign='center';ctx.fillText(qtyText(it.qty,it.unit),pad+bodyW*.70,y+32);ctx.textAlign='right';ctx.font=`950 ${Math.max(11,w*.017)}px Inter, system-ui, sans-serif`;ctx.fillText(money(it.total),pad+bodyW-14,y+32);ctx.textAlign='left';y+=rowH});
+  y+=14;rr(pad,y,bodyW,64,15,'#0a4e86');ctx.fillStyle='#fff';ctx.font=`800 ${Math.max(14,w*.024)}px Inter, system-ui, sans-serif`;ctx.fillText('TOTAL:',pad+14,y+39);ctx.textAlign='right';ctx.font=`700 ${Math.max(25,w*.042)}px Inter, system-ui, sans-serif`;ctx.fillText(money(s.total),pad+bodyW-14,y+43);ctx.textAlign='left';y+=76;
+  rr(pad,y,bodyW,44,13,'#e0f5fb');ctx.fillStyle='#0b507c';ctx.font=`950 ${Math.max(10,w*.016)}px Inter, system-ui, sans-serif`;ctx.textAlign='center';ctx.fillText('Entrega estimada: 24 – 48 hrs',w/2,y+28);ctx.textAlign='left';y+=54;
+  rr(pad,y,bodyW,44,13,'#fff','#b9d8e7');ctx.fillStyle='#123653';ctx.font=`700 ${Math.max(9,w*.014)}px Inter, system-ui, sans-serif`;ctx.fillText('Observaciones:',pad+12,y+27);ctx.font=`400 ${Math.max(9,w*.014)}px Inter, system-ui, sans-serif`;ctx.fillText(fit(s.notes||'Sin observaciones',bodyW-110,Math.max(9,w*.014)),pad+86,y+27);y+=56;
+  ctx.fillStyle=s.payment==='paid'?'#18744f':'#a2690c';ctx.font=`950 ${Math.max(11,w*.018)}px Inter, system-ui, sans-serif`;ctx.fillText(s.payment==='paid'?`PAGADO · ${s.method}`:'PENDIENTE DE PAGO',pad,y);
+  ctx.fillStyle='#0b5d94';ctx.textAlign='center';ctx.font=`italic 950 ${Math.max(15,w*.025)}px Inter, system-ui, sans-serif`;ctx.fillText('¡Gracias por tu confianza!',w/2,h-footerH+28);ctx.fillStyle='#748894';ctx.font=`500 ${Math.max(9,w*.014)}px Inter, system-ui, sans-serif`;ctx.fillText('GuerreroClean · Lavado · Secado · Doblado',w/2,h-footerH+52);ctx.textAlign='left';
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('canvas-toBlob')),'image/png'));
 }
-async function makeLegacyImageBlob(){
-  const s=snapshot(),d=dateParts(),scale=2,width=900,pad=46,rowH=64,headerH=310,footerH=120,rows=s.items.length,height=headerH+110+rows*rowH+250+footerH;
-  const c=document.createElement('canvas');c.width=width*scale;c.height=height*scale;const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.fillStyle='#063d73';ctx.fillRect(0,0,width,headerH);ctx.fillStyle='#fff';ctx.font='900 40px Arial';ctx.fillText('Guerrero',pad,62);ctx.font='400 40px Arial';ctx.fillText('Clean',pad+202,62);ctx.font='800 16px Arial';ctx.fillText('L A V A N D E R Í A',pad,92);ctx.font='16px Arial';ctx.fillText('Lavado · Secado · Doblado',pad,124);ctx.font='900 24px Arial';ctx.fillText('TICKET DE SERVICIO',pad,175);ctx.font='800 16px Arial';ctx.fillText('FOLIO',width-260,175);ctx.font='900 28px Arial';ctx.fillText(s.folio,width-260,210);ctx.font='800 16px Arial';ctx.fillText('FECHA',width-260,242);ctx.font='16px Arial';ctx.fillText(d.date+' '+d.time,width-260,268);let y=headerH+48;ctx.fillStyle='#123653';ctx.font='800 16px Arial';ctx.fillText('CLIENTE',pad,y);ctx.font='700 22px Arial';ctx.fillText(s.client||'Cliente sin nombre',pad,y+32);if(s.clientRef){ctx.font='600 18px Arial';ctx.fillStyle='#64808d';ctx.fillText(s.clientRef,width-pad-220,y+32)}y+=90;ctx.fillStyle='#edf8fc';ctx.fillRect(pad,y,width-pad*2,52);ctx.fillStyle='#123653';ctx.font='800 16px Arial';ctx.fillText('Servicio / Artículo',pad+16,y+32);ctx.fillText('Cantidad',width-350,y+32);ctx.fillText('Importe',width-150,y+32);y+=52;s.items.forEach(x=>{ctx.fillStyle='#fff';ctx.fillRect(pad,y,width-pad*2,rowH);ctx.fillStyle='#123653';ctx.font='700 18px Arial';ctx.fillText(String(x.name).slice(0,34),pad+16,y+40);ctx.font='16px Arial';ctx.fillText(qtyText(x.qty,x.unit),width-350,y+40);ctx.textAlign='right';ctx.font='800 18px Arial';ctx.fillText(money(x.total),width-16,y+40);ctx.textAlign='left';ctx.strokeStyle='#d9e8ef';ctx.beginPath();ctx.moveTo(pad,y+rowH);ctx.lineTo(width-pad,y+rowH);ctx.stroke();y+=rowH});y+=26;ctx.fillStyle='#063d73';ctx.font='900 28px Arial';ctx.textAlign='right';ctx.fillText('TOTAL: '+money(s.total),width-pad,y);ctx.textAlign='left';y+=58;ctx.fillStyle='#64808d';ctx.font='16px Arial';ctx.fillText('Entrega estimada: 24 – 48 hrs',pad,y);y+=40;ctx.fillText('Observaciones: '+String(s.notes||'Sin observaciones').slice(0,75),pad,y);y+=42;ctx.fillStyle=s.payment==='paid'?'#18784f':'#8c5c00';ctx.font='900 17px Arial';ctx.fillText(s.payment==='paid'?`PAGADO · ${s.method}`:'PENDIENTE DE PAGO',pad,y);y=height-footerH+42;ctx.fillStyle='#063d73';ctx.font='800 18px Arial';ctx.textAlign='center';ctx.fillText('¡Gracias por tu confianza!',width/2,y);ctx.font='14px Arial';ctx.fillText('GuerreroClean · Lavado · Secado · Doblado',width/2,y+28);ctx.textAlign='left';return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('canvas-toBlob')),'image/png'));
-}
-
 async function saveImage(){try{ensureFolio();if(!items.length){toast('Agrega al menos un artículo');return}const rec=saveRecord();$('ticket').innerHTML=ticketHTML();const b=await makeImageBlob();const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=`GuerreroClean_${ensureFolio().replace('#','')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast(`${ensureFolio()} guardado correctamente`);closeModal();resetToNewTicket()}catch(e){console.error(e);toast('No se pudo crear la imagen en este navegador')}}
 async function share(){try{ensureFolio();if(!items.length){toast('Agrega al menos un artículo');return}saveRecord();$('ticket').innerHTML=ticketHTML();const b=await makeImageBlob();const f=new File([b],`GuerreroClean_${ensureFolio().replace('#','')}.png`,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:`Ticket de servicio ${ensureFolio()} de GuerreroClean`,files:[f]});toast('Ticket compartido');return}if(navigator.share){await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:`Ticket de servicio ${ensureFolio()} de GuerreroClean`});toast('Abriendo opciones de compartir');return}const text=encodeURIComponent(`Ticket ${ensureFolio()} · GuerreroClean. La imagen se guardó en el teléfono para adjuntarla en WhatsApp.`);window.location.href=`https://wa.me/?text=${text}`}catch(e){console.error(e);toast('El navegador no permite compartir la imagen directamente. Usa Guardar imagen y adjúntala en WhatsApp.')}}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove('show'),2500)}
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active-view'));$('view-'+name).classList.add('active-view');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='history')renderHistory();if(name==='catalog')renderCatalog()}
 function installPrompt(){
+ if(window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)){toast('La aplicación ya está instalada');return;}
  if(deferredPrompt){
    try{
      deferredPrompt.prompt();
      deferredPrompt.userChoice.then(choice=>{
-       if(choice && choice.outcome==='accepted') toast('Instalación iniciada');
-       else if(choice && choice.outcome==='dismissed') toast('Instalación cancelada');
-     }).catch(()=>toast('No se pudo iniciar la instalación'));
-   }catch(e){console.error(e);toast('No se pudo iniciar la instalación')}
+       if(choice&&choice.outcome==='accepted')toast('Instalación iniciada');
+       else if(choice&&choice.outcome==='dismissed')toast('Instalación cancelada');
+       deferredPrompt=null;
+     }).catch(()=>{deferredPrompt=null;toast('No se pudo iniciar la instalación')});
+   }catch(e){console.error(e);deferredPrompt=null;toast('No se pudo iniciar la instalación')}
    return;
  }
- if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches){
-   toast('La aplicación ya está instalada');
-   return;
- }
- toast('La instalación no está disponible todavía. En Chrome, abre ⋮ y elige “Instalar aplicación” o “Agregar a pantalla de inicio”.');
+ toast('Chrome todavía no ha habilitado la instalación para este sitio. Verifica que estés en la URL HTTPS de GitHub Pages y abre Chrome ⋮ → Instalar aplicación.');
 }
 function init(){const sel=$('article');refreshArticleOptions();sel.addEventListener('change',updateForm);$('qty').addEventListener('input',updateLine);$('price').addEventListener('input',updateLine);$('addBtn').addEventListener('click',addItem);$('clearBtn').addEventListener('click',clearTicket);$('generateBtn').addEventListener('click',openTicket);$('close').addEventListener('click',closeModal);$('saveImg').addEventListener('click',saveImage);$('shareBtn').addEventListener('click',share);
 $('historySearch').addEventListener('input',renderHistory);
