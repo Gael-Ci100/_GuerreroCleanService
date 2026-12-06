@@ -1,59 +1,20 @@
-# GC Laundry V6.4.1
+# GC Laundry V7.1.0
 
-PWA móvil para gestión de tickets de lavandería, diseñada para GitHub Pages.
+Actualización incremental de GuerreroClean.
 
-## Características
-- Diseño mobile-first tipo app.
-- PWA instalable desde Chrome/Android.
-- Service Worker para caché de la aplicación.
-- Historial local con localStorage; no requiere base de datos externa.
-- Folio consecutivo desde #00001 y preservado al editar/guardar/compartir.
-- Actualización de tickets existentes desde Historial.
-- Catálogo completo con opción Otro artículo.
-- Kg con decimales y artículos por pieza/par/juego.
-- Generación de ticket visual.
-- Guardado PNG y Web Share API para compartir.
-- Indicador de conexión.
+## Cambios V7.1.0
+- Selección de referencias guardadas: el campo recibe únicamente el texto de la referencia, nunca el icono ni la etiqueta de acción.
+- El menú superior se cierra al tocar fuera de él o al pulsar Escape.
+- Nueva sección Estadística con vistas semanal (lunes a domingo), mensual y anual.
+- Indicadores de kilos lavados, ventas registradas y número de tickets.
+- Comparación contra el periodo anterior, con variación absoluta y porcentual.
+- Filtro para todos los tickets, pagados o pendientes.
+- Gráfica de kilos por día, semana o mes según el periodo seleccionado.
+- Los datos se calculan desde el historial local existente; no se borra ni migra el historial.
+- Caché del Service Worker actualizada a V7.1.0.
 
-## Publicación en GitHub Pages
-1. Crear el repositorio `GuerreroCleanService`.
-2. Subir todos los archivos conservando la estructura.
-3. En GitHub: Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
-4. Abrir la URL HTTPS de GitHub Pages en Chrome Android.
-5. Instalar desde el botón de instalación de la app o desde el menú de Chrome.
+## Publicación
+Sube el contenido de esta carpeta a la raíz de la rama `main` de GitHub Pages, sustituyendo los archivos de la versión anterior y conservando `icons/`.
 
-## Datos
-Los tickets se guardan en el navegador/dispositivo mediante `localStorage`. Si se borra el almacenamiento del sitio o se cambia de dispositivo/navegador, esos datos no se transfieren automáticamente. No hay sincronización entre teléfonos.
-
-## V6
-- Encabezado con marca alineada y botón Instalar aplicación únicamente arriba.
-- Catálogo editable: nombre, unidad y precio.
-- Otro artículo inicia sin precio; se debe capturar antes de agregarlo.
-- Folios de la nueva versión empiezan en #00001.
-- Generación de PNG mediante canvas nativo para evitar problemas de foreignObject en Android.
-- PWA renombrada a GC Laundry y Service Worker con caché V6.
-
-
-## V6.4.1
-- Encabezado simplificado sin icono: GuerreroClean, LAVANDERÍA y Lavado · Secado · Doblado.
-- Historial: filtros Todos/Pagados/Pendientes con estilo visual integrado.
-- Catálogo: controles de crear sección y agregar artículo estandarizados y centrados.
-- Ticket: separación visual entre nombre y referencia del cliente.
-- Guardar imagen/Compartir: renderizado PNG con la misma composición visual del ticket mostrado.
-- Service Worker actualizado a caché V6.4.1.
-
-
-## V6.4.1
-- Referencias del cliente: sugerencias integradas visualmente con la interfaz.
-- Ticket: encabezado reorganizado, título con mayor contraste y menor espacio vacío.
-- Ticket: mejor separación de cliente, referencia, pago y mensaje final.
-- Guardar imagen y compartir mantienen la misma composición visual del ticket mostrado.
-
-
-## V6.4.2
-- Ticket vertical responsive: 10+ artículos mantienen columnas alineadas y el ticket crece según el contenido.
-- Cliente y referencia separados visualmente.
-- Observaciones y estado de pago separados y con bloques legibles.
-- PNG de guardado usa la misma estructura visual y soporta nombres de artículos en varias líneas.
-- Compartir usa el mismo PNG y un mensaje contextual: “Hola, te comparto tu ticket de servicio de GuerreroClean”.
-- Caché del Service Worker actualizado a V6.4.2.
+## Nota sobre estadísticas
+Los kilos consideran solo líneas de artículos cuya unidad es `Kg`. Las ventas suman el total de tickets según el filtro de estado. La comparación utiliza la semana, mes o año calendario inmediatamente anterior. Los datos locales no se sincronizan entre dispositivos.
