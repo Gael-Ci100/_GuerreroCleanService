@@ -12,8 +12,8 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
-  <meta name="application-version" content="7.1.0">
-  <title>GC Laundry · Servicio · V7.1.0</title>
+  <meta name="application-version" content="7.2.2">
+  <title>GC Laundry · Servicio · V7.2.2</title>
 </head>
 <body>
   <div id="offlineBar" class="offline-bar hidden">Sin conexión · GuerreroClean sigue disponible con los datos guardados</div>
@@ -99,13 +99,17 @@
 
     <section id="view-stats" class="view">
       <div class="screen-heading"><div class="section-icon">▥</div><div><span class="kicker">RENDIMIENTO</span><h1>Estadística</h1><p>Analiza kilos, ventas y evolución de GuerreroClean.</p></div></div>
-      <div class="stats-period segmented" id="statsPeriods"><button class="stats-period-btn active" data-period="week">Semana</button><button class="stats-period-btn" data-period="month">Mes</button><button class="stats-period-btn" data-period="year">Año</button></div>
-      <div class="stats-period-label" id="statsPeriodLabel"></div>
+      <div class="stats-period segmented" id="statsPeriods"><button class="stats-period-btn active" data-period="week">Semana</button><button class="stats-period-btn" data-period="month">Mes</button><button class="stats-period-btn" data-period="year">Año</button><button class="stats-period-btn" data-period="range">Rango</button></div>
+      <div id="statsCustomRange" class="stats-custom-range hidden"><label>Desde<input id="statsFrom" type="date"></label><label>Hasta<input id="statsTo" type="date"></label><button id="applyStatsRange" class="secondary-btn">Aplicar</button></div><div class="stats-period-label" id="statsPeriodLabel"></div>
       <div class="stats-filter segmented" id="statsFilters"><button class="stats-filter-btn active" data-filter="all">Todos</button><button class="stats-filter-btn" data-filter="paid">Pagados</button><button class="stats-filter-btn" data-filter="pending">Pendientes</button></div>
       <div class="stats-kpis" id="statsKpis"></div>
       <section class="card stats-chart-card"><div class="card-head"><div><span class="eyebrow">ACTIVIDAD</span><h2 id="statsChartTitle">Kilos por día</h2></div></div><div id="statsChart" class="stats-chart"></div></section>
       <section class="card stats-comparison"><div class="card-head"><div><span class="eyebrow">COMPARATIVA</span><h2>Contra el periodo anterior</h2></div></div><div id="statsComparison"></div></section>
-      <p class="stats-footnote">Las estadísticas se calculan con los tickets guardados en este dispositivo. Los kilos consideran únicamente artículos cuya unidad es Kg; las ventas consideran el total de los tickets.</p>
+      <section class="card stats-comparison"><div class="card-head"><div><span class="eyebrow">COMPOSICIÓN</span><h2>Desglose de kilos</h2></div></div><div id="statsBreakdown"></div></section>
+      <section class="card stats-comparison"><div class="card-head"><div><span class="eyebrow">DEMANDA</span><h2>Artículos más solicitados</h2></div></div><div id="statsTopItems"></div></section>
+      <section class="card stats-comparison"><div class="card-head"><div><span class="eyebrow">CONFIGURACIÓN</span><h2>Precio por kilogramo</h2></div></div><div class="rate-editor"><label>Nuevo precio por Kg<input id="newKgRate" type="number" min="0.01" step="0.01" placeholder="Ej. 22.00"></label><label>Vigente desde<input id="newKgRateDate" type="date"></label><button id="saveKgRate" class="rate-save-btn" type="button"><span class="rate-save-icon" aria-hidden="true">✓</span><span>Guardar precio</span><span class="rate-save-arrow" aria-hidden="true">→</span></button></div><div id="kgRateHistory"></div><small class="muted-note">Cada ticket conserva el precio por Kg vigente en su fecha. Los importes originales no se modifican.</small></section>
+      <button id="generateStatsPdf" class="primary-btn stats-pdf-btn">Generar informe PDF</button>
+      <p class="stats-footnote">Los kilos totales incluyen kilos directos y kilos equivalentes estimados para artículos cobrados por pieza. Los datos se calculan localmente en este dispositivo.</p>
     </section>
 
     <section id="view-catalog" class="view">
@@ -132,7 +136,9 @@
     </div>
   </div>
 
-  <div id="menuPanel" class="menu-panel hidden"><button id="menuClose">×</button><strong>GuerreroClean</strong><button id="menuInstall">Instalar aplicación</button><button id="menuClearHistory">Borrar historial local</button><p>Los tickets se guardan en este dispositivo. No se usa una base de datos externa.</p></div>
+  <div id="menuPanel" class="menu-panel hidden"><button id="menuClose">×</button><strong>GuerreroClean</strong><button id="menuInstall">Instalar aplicación</button><button id="menuBackup">Crear copia de seguridad</button><button id="menuRestore">Restaurar copia de seguridad</button><input id="backupFile" type="file" accept=".txt,.json,application/json,text/plain" hidden><button id="menuClearHistory">Borrar historial local</button><p>Los tickets se guardan en este dispositivo. No se usa una base de datos externa.</p></div>
+  <div id="restoreChoice" class="restore-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="restoreTitle"><div class="restore-dialog"><div class="restore-symbol">⇄</div><span class="eyebrow">COPIA DE SEGURIDAD</span><h2 id="restoreTitle">Restaurar información</h2><p id="restoreSummary"></p><div class="restore-actions"><button id="restoreReplace" class="restore-btn danger">Reemplazar</button><button id="restoreMerge" class="restore-btn primary">Combinar</button></div><button id="restoreCancel" class="restore-cancel">Cancelar</button></div></div>
+  <div id="restoreConfirm" class="restore-overlay hidden" role="alertdialog" aria-modal="true"><div class="restore-dialog"><div class="restore-symbol warning">!</div><span class="eyebrow">CONFIRMACIÓN</span><h2>¿Estás seguro?</h2><p id="restoreConfirmText"></p><div class="restore-actions"><button id="restoreNo" class="restore-btn neutral">No</button><button id="restoreYes" class="restore-btn primary">Sí, continuar</button></div></div></div>
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js" defer></script>
 </body>
