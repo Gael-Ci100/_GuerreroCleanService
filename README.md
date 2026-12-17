@@ -1,6 +1,15 @@
-# GC Laundry V7.2.2
+# GC Laundry V8.0.0
 
 Actualización incremental de GuerreroClean.
+
+## Cambios V8.0.0
+- Fecha original del ticket inmutable al editar o registrar pagos; estadísticas por fecha de creación.
+- Auditoría local separada para creación, pago y modificaciones desde V8.0.0.
+- Consulta de ticket de solo lectura desde Historial.
+- Kilos equivalentes por total del ticket y tarifa estándar guardada en cada ticket nuevo; kilos directos separados.
+- Redondeo a peso entero por cada artículo cobrado por Kg; total como suma de importes redondeados.
+- Selector de rango adaptable a pantallas móviles.
+- Respaldo/restauración conserva también el registro de auditoría.
 
 ## Cambios V7.2.2
 - El informe PDF detecta folios faltantes entre tickets del periodo comparando contra todo el historial local.
@@ -31,4 +40,4 @@ Los kilos consideran solo líneas de artículos cuya unidad es `Kg`. Las ventas 
 Incluye kilos equivalentes por artículos de pieza, historial de precios por Kg, rango personalizado, informe imprimible a PDF y respaldo/restauración TXT con validación y modos reemplazar/combinar.
 
 
-V7.2.2: cálculo estadístico por importe total del ticket para nuevos registros, conservando el cálculo histórico de tickets anteriores; restauración con botones y confirmación; mejoras visuales del selector de rango.
+V8.0.0: cálculo estadístico por importe total del ticket para nuevos registros, conservando el cálculo histórico de tickets anteriores; restauración con botones y confirmación; mejoras visuales del selector de rango.
