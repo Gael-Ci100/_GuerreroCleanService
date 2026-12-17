@@ -92,8 +92,9 @@
 
     <section id="view-history" class="view">
       <div class="screen-heading"><div class="section-icon">☷</div><div><span class="kicker">REGISTROS</span><h1>Historial</h1><p>Consulta y actualiza tickets guardados.</p></div></div>
-      <div class="search-row"><span>⌕</span><input id="historySearch" type="search" placeholder="Buscar por folio, cliente o referencia"></div><div class="history-filters"><button class="history-filter active" data-filter="all">Todos</button><button class="history-filter" data-filter="paid">Pagados</button><button class="history-filter" data-filter="pending">Pendientes</button></div><div id="historyPagination" class="history-pagination"></div>
-      <div id="historyList"></div><section class="card audit-card"><div class="card-head"><div><span class="eyebrow">TRAZABILIDAD</span><h2>Movimientos de tickets</h2></div></div><div id="auditList"></div><small class="muted-note">Registro de creación, pagos y modificaciones realizados desde V8.0.0.</small></section>
+      <div class="history-view-switch"><button type="button" id="showTicketsTab" class="active">▤ Tickets</button><button type="button" id="showAuditTab">⌁ Trazabilidad</button></div>
+      <div id="ticketsPanel"><div class="search-row"><span>⌕</span><input id="historySearch" type="search" placeholder="Buscar por folio, cliente o referencia"></div><div class="history-filters"><button class="history-filter active" data-filter="all">Todos</button><button class="history-filter" data-filter="paid">Pagados</button><button class="history-filter" data-filter="pending">Pendientes</button></div><div id="historyPagination" class="history-pagination"></div><div id="historyList"></div></div>
+      <section id="auditPanel" class="card audit-card hidden"><div class="card-head"><div><span class="eyebrow">REGISTRO DE ACTIVIDAD</span><h2>Movimientos de tickets</h2></div></div><div id="auditList"></div><small class="muted-note">Registro de creación, pagos y modificaciones.</small></section>
       <div id="historyEmpty" class="empty-state hidden"><div class="empty-icon">☷</div><p>No hay tickets guardados</p><small>Los tickets se almacenan localmente en este dispositivo.</small></div>
     </section>
 
@@ -109,7 +110,7 @@
       <section class="card stats-comparison"><div class="card-head"><div><span class="eyebrow">DEMANDA</span><h2>Artículos más solicitados</h2></div></div><div id="statsTopItems"></div></section>
       <section class="card stats-comparison"><div class="card-head"><div><span class="eyebrow">CONFIGURACIÓN</span><h2>Precio por kilogramo</h2></div></div><div class="rate-editor"><label>Nuevo precio por Kg<input id="newKgRate" type="number" min="0.01" step="0.01" placeholder="Ej. 22.00"></label><label>Vigente desde<input id="newKgRateDate" type="date"></label><button id="saveKgRate" class="rate-save-btn" type="button"><span class="rate-save-icon" aria-hidden="true">✓</span><span>Guardar precio</span><span class="rate-save-arrow" aria-hidden="true">→</span></button></div><div id="kgRateHistory"></div><small class="muted-note">Cada ticket conserva el precio por Kg vigente en su fecha. Los importes originales no se modifican.</small></section>
       <button id="generateStatsPdf" class="primary-btn stats-pdf-btn">Generar informe PDF</button>
-      <p class="stats-footnote">Los kilos totales incluyen kilos directos y kilos equivalentes estimados para artículos cobrados por pieza. Los datos se calculan localmente en este dispositivo.</p>
+      <p class="stats-footnote">El indicador principal muestra kilos totales según el método estadístico guardado por cada ticket; el desglose conserva los kilos directos y equivalentes. Los datos se calculan localmente en este dispositivo.</p>
     </section>
 
     <section id="view-catalog" class="view">
@@ -131,7 +132,7 @@
     <div class="modal-card">
       <button id="close" class="close-btn" aria-label="Cerrar">×</button>
       <div id="ticket"></div>
-      <div class="share-row"><button id="shareBtn" class="whatsapp-btn">● Compartir por WhatsApp</button><button id="saveImg" class="secondary-btn">⇩ Guardar imagen</button></div>
+      <div class="edit-action-row"><button id="shareBtn" class="action-icon whatsapp-action" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><span>↗</span></button><button id="saveImg" class="action-icon image-action" aria-label="Guardar imagen" title="Guardar imagen"><span>▧↓</span></button><button id="editSaveBtn" class="action-icon save-action hidden" aria-label="Guardar modificaciones" title="Guardar modificaciones" disabled><span>▣✓</span></button></div>
       <p id="shareHint" class="share-hint">El mismo folio se conserva al guardar o compartir.</p>
     </div>
   </div>
