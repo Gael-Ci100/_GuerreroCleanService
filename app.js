@@ -64,7 +64,15 @@ function resetToNewTicket(){
 
 function editState(){return JSON.stringify({client:$('client').value.trim(),clientRef:$('clientRef').value.trim(),notes:$('notes').value.trim(),method:$('method').value,payment,items})}
 function markEditDirty(){const b=$('editSaveBtn');if(!b||!currentRecordKey||!editBaseline)return;const dirty=editState()!==editBaseline;b.disabled=!dirty;b.classList.toggle('is-dirty',dirty);b.setAttribute('aria-label',dirty?'Guardar modificaciones':'Sin modificaciones pendientes')}
-function saveEditedRecord(){if(!currentRecordKey||!items.length)return; if(!editBaseline||editState()===editBaseline){toast('No hay modificaciones pendientes');return}const rec=saveRecord();if(!rec)return;editBaseline=editState();$('ticket').innerHTML=ticketHTML();markEditDirty();toast('Cambios guardados correctamente')}
+function saveEditedRecord(){
+ if(!currentRecordKey||!items.length)return;
+ if(!editBaseline||editState()===editBaseline){toast('No hay modificaciones pendientes');return}
+ const rec=saveRecord();if(!rec)return;
+ // Finalizar la edición y liberar el formulario para el siguiente ticket.
+ $('modal').classList.add('hidden');$('modal').setAttribute('aria-hidden','true');modalMode=null;
+ editBaseline=null;resetToNewTicket();showView('new');
+ toast(`${rec.folio} actualizado correctamente. Listo para un nuevo ticket.`);
+}
 
 function loadRecord(key){const rec=getHistory().find(x=>x.key===key);if(!rec)return;currentRecordKey=key;currentFolio=rec.folio;items=JSON.parse(JSON.stringify(rec.items||[]));$('client').value=rec.client||'';$('clientRef').value=rec.clientRef||'';$('notes').value=rec.notes||'';$('method').value=rec.method||'Efectivo';setPayment(rec.payment||'pending');renderItems();showView('new');editBaseline=editState();$('screenTitle').textContent='Actualizar ticket';$('screenSubtitle').textContent=`Editando ${rec.folio} · los cambios conservan el mismo folio`;window.scrollTo({top:0,behavior:'smooth'});toast(`${rec.folio} cargado para editar`)}
 
@@ -160,8 +168,39 @@ async function makeImageBlob(){
   ctx.fillStyle='#0b5d94';ctx.textAlign='center';ctx.font=`italic 950 ${Math.max(15,w*.025)}px Inter, system-ui, sans-serif`;ctx.fillText('¡Gracias por tu confianza!',w/2,h-footerH+30);ctx.fillStyle='#748894';ctx.font=`500 ${Math.max(9,w*.014)}px Inter, system-ui, sans-serif`;ctx.fillText('GuerreroClean · Lavado · Secado · Doblado',w/2,h-footerH+57);ctx.textAlign='left';
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('canvas-toBlob')),'image/png'));
 }
-async function saveImage(){try{ensureFolio();if(!items.length){toast('Agrega al menos un artículo');return}if(!currentRecordKey)saveRecord();$('ticket').innerHTML=ticketHTML();const b=await makeImageBlob();const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=`GuerreroClean_${ensureFolio().replace('#','')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast(`${ensureFolio()} guardado correctamente`);if(!currentRecordKey){closeModal();resetToNewTicket()}}catch(e){console.error(e);toast('No se pudo crear la imagen en este navegador')}}
-async function share(){try{ensureFolio();if(!items.length){toast('Agrega al menos un artículo');return}if(!currentRecordKey)saveRecord();$('ticket').innerHTML=ticketHTML();const b=await makeImageBlob();const f=new File([b],`GuerreroClean_${ensureFolio().replace('#','')}.png`,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:'Buen día, le comparto su Ticket de servicio Guerrero Clean',files:[f]});sharedTicketPendingReset=!currentRecordKey;toast(currentRecordKey?'Ticket compartido.':'Ticket compartido. Cierra la vista para crear otro.');return}if(navigator.share){await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:'Buen día, le comparto su Ticket de servicio Guerrero Clean'});sharedTicketPendingReset=!currentRecordKey;toast(currentRecordKey?'Ticket compartido.':'Cierra la vista del ticket para crear otro.');return}const text=encodeURIComponent('Buen día, le comparto su Ticket de servicio Guerrero Clean');window.location.href=`https://wa.me/?text=${text}`;sharedTicketPendingReset=!currentRecordKey}catch(e){if(e.name==='AbortError'){toast('Compartir cancelado');return}console.error(e);toast('El navegador no permite compartir la imagen directamente. Usa Guardar imagen y adjúntala en WhatsApp.')}}
+async function saveImage(){
+ const wasNewTicket=!currentRecordKey;
+ try{
+  ensureFolio();if(!items.length){toast('Agrega al menos un artículo');return}
+  if(wasNewTicket){const saved=saveRecord();if(!saved)return}
+  $('ticket').innerHTML=ticketHTML();
+  const b=await makeImageBlob();const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=`GuerreroClean_${ensureFolio().replace('#','')}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const folio=ensureFolio();
+  if(wasNewTicket){$('modal').classList.add('hidden');$('modal').setAttribute('aria-hidden','true');modalMode=null;resetToNewTicket();showView('new')}
+  toast(`${folio} guardado correctamente.${wasNewTicket?' Listo para crear un nuevo ticket.':''}`);
+ }catch(e){console.error(e);toast('No se pudo crear la imagen en este navegador')}
+}
+async function share(){
+ const wasNewTicket=!currentRecordKey;
+ try{
+  ensureFolio();if(!items.length){toast('Agrega al menos un artículo');return}
+  if(wasNewTicket){const saved=saveRecord();if(!saved)return}
+  $('ticket').innerHTML=ticketHTML();
+  const b=await makeImageBlob();const f=new File([b],`GuerreroClean_${ensureFolio().replace('#','')}.png`,{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+   await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:'Buen día, le comparto su Ticket de servicio Guerrero Clean',files:[f]});
+   if(wasNewTicket){$('modal').classList.add('hidden');$('modal').setAttribute('aria-hidden','true');modalMode=null;resetToNewTicket();showView('new')}
+   toast(`Ticket compartido.${wasNewTicket?' Listo para crear uno nuevo.':''}`);return;
+  }
+  if(navigator.share){
+   await navigator.share({title:`Ticket ${ensureFolio()} · GuerreroClean`,text:'Buen día, le comparto su Ticket de servicio Guerrero Clean'});
+   if(wasNewTicket){$('modal').classList.add('hidden');$('modal').setAttribute('aria-hidden','true');modalMode=null;resetToNewTicket();showView('new')}
+   toast(`Ticket compartido.${wasNewTicket?' Listo para crear uno nuevo.':''}`);return;
+  }
+  if(wasNewTicket)sharedTicketPendingReset=true;
+  const text=encodeURIComponent('Buen día, le comparto su Ticket de servicio Guerrero Clean');window.location.href=`https://wa.me/?text=${text}`;
+ }catch(e){if(e.name==='AbortError'){toast('Compartir cancelado');return}console.error(e);toast('El navegador no permite compartir la imagen directamente. Usa Guardar imagen y adjúntala en WhatsApp.')}
+}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove('show'),2500)}
 let STATS_PERIOD='week',STATS_FILTER='all',CUSTOM_START=null,CUSTOM_END=null;
 const moneyDiff=n=>(n<0?'−':'+')+'$'+Math.abs(n).toFixed(2);
@@ -248,3 +287,5 @@ window.addEventListener('appinstalled',()=>{
 });
 window.addEventListener('online',()=>{$('offlineBar').classList.add('hidden');toast('Conexión restablecida')});window.addEventListener('offline',()=>{$('offlineBar').classList.remove('hidden');toast('Sin conexión · datos locales disponibles')});if(!navigator.onLine)$('offlineBar').classList.remove('hidden')}
 window.addEventListener('DOMContentLoaded',init);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sharedTicketPendingReset){sharedTicketPendingReset=false;$('modal')?.classList.add('hidden');if($('modal'))$('modal').setAttribute('aria-hidden','true');modalMode=null;resetToNewTicket();showView('new');toast('Listo para crear un nuevo ticket')}});
+window.addEventListener('pageshow',()=>{if(sharedTicketPendingReset){sharedTicketPendingReset=false;$('modal')?.classList.add('hidden');if($('modal'))$('modal').setAttribute('aria-hidden','true');modalMode=null;resetToNewTicket();showView('new')}});

@@ -1,4 +1,4 @@
-# GC Laundry V8.2.1
+# GC Laundry V8.2.2
 
 Actualización incremental de GuerreroClean.
 
@@ -58,10 +58,10 @@ V8.1.0: cálculo estadístico por importe total del ticket para nuevos registros
 - Service Worker actualizado a caché V8.2.0.
 
 
-## Correcciones V8.2.1
+## Correcciones V8.2.2
 - Se distingue el modo de cierre de la vista de ticket: consulta de solo lectura, vista previa de ticket nuevo y vista previa de edición.
 - Cerrar una consulta de solo lectura regresa al Historial.
 - Cerrar la vista previa de un ticket en edición regresa al formulario de edición, sin perder los cambios que aún no se guardan.
 - La opción Nuevo ticket limpia los datos del ticket anterior y restablece folio, artículos, cliente, referencia, observaciones y estado de pago. Si hay datos o cambios pendientes, solicita confirmación antes de descartarlos.
 - La navegación entre secciones cierra correctamente la vista modal cuando corresponde.
-- Service Worker actualizado a caché V8.2.1 para evitar servir archivos antiguos.
+- Service Worker actualizado a caché V8.2.2 para evitar servir archivos antiguos.
