@@ -205,3 +205,12 @@ img,canvas,svg,video{max-width:100%;height:auto}
 .stats-custom-range{width:100%;max-width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:12px}
 .stats-custom-range label{min-width:0}.stats-custom-range input{width:100%;min-width:0;padding-inline:7px;font-size:14px}
 @media(max-width:370px){.edit-action-row{gap:15px}.action-icon{width:66px;height:66px;flex-basis:66px;font-size:27px}.stats-period-btn,.stats-filter-btn{font-size:10px}}
+
+/* GuerreroClean V8.2.0: KPI dual y botones sólidos */
+.stats-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats-kpi.primary{grid-column:auto;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;padding:15px}
+.stats-kpi.primary>strong{font-size:clamp(25px,7vw,34px);overflow-wrap:anywhere}
+.stats-kpi.primary .trend-line{margin-top:8px}
+.action-icon svg{width:48px;height:48px;display:block;fill:#fff}
+.action-icon.save-action svg{width:46px;height:46px}
+@media(max-width:370px){.stats-kpi.primary{padding:12px;min-height:116px}.stats-kpi.primary>strong{font-size:25px}.action-icon svg{width:43px;height:43px}}

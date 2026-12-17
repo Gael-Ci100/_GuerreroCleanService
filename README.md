@@ -50,3 +50,9 @@ V8.1.0: cálculo estadístico por importe total del ticket para nuevos registros
 - Historial y Trazabilidad ahora son vistas alternables; al consultar trazabilidad se oculta la lista de tickets.
 - Estadísticas presenta un indicador principal único de kilos totales y mantiene el desglose en su sección específica.
 - Se ajustan filtros y rango personalizado para pantallas móviles.
+
+
+## V8.2.0
+- Estadísticas: dos tarjetas principales independientes para total de tickets y kg totales; se retiran las tarjetas KPI de kg directos e ingresos. El desglose y los datos monetarios permanecen disponibles en sus secciones de detalle.
+- Acciones del ticket: iconografía SVG sólida para WhatsApp, guardar imagen y guardar modificaciones, manteniendo la habilitación condicional del botón Guardar durante la edición.
+- Service Worker actualizado a caché V8.2.0.
